@@ -1,0 +1,29 @@
+version: 3
+
+systemUnderTest:
+  service:
+    $ref: "#/components/services/catalog"
+    runOptions:
+      $ref: "#/components/runOptions/catalogTest"
+
+components:
+  sources:
+    local:
+      filesystem:
+        directory: "."
+
+  services:
+    catalog:
+      definitions:
+        - definition:
+            source:
+              $ref: "#/components/sources/local"
+            specs:
+              - contracts/catalog.graphqls
+
+  runOptions:
+    catalogTest:
+      graphqlsdl:
+        type: test
+        host: localhost
+        port: 8080

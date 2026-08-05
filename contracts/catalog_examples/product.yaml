@@ -1,0 +1,18 @@
+request:
+  body: |
+    query ProductPage {
+      product(id: "P100") {
+        id
+        name
+        price {
+          amount
+          currency
+        }
+      }
+    }
+response:
+  id: P100
+  name: Trail Runner
+  price:
+    amount: 1299.0
+    currency: USD

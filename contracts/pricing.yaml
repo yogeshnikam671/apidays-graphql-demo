@@ -1,0 +1,34 @@
+openapi: 3.0.3
+info:
+  title: Pricing API
+  version: 1.0.0
+paths:
+  /prices/{productId}:
+    get:
+      operationId: getPrice
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Product price
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [value, currencyCode]
+                properties:
+                  value:
+                    type: number
+                    format: double
+                  currencyCode:
+                    type: string
+              examples:
+                trailRunner:
+                  value:
+                    value: 1299.0
+                    currencyCode: USD
+

@@ -1,0 +1,15 @@
+type Money {
+  amount: Float!
+  currency: String!
+}
+
+type Product {
+  id: ID!
+  name: String!
+  price: Money!
+}
+
+type Query {
+  product(id: ID!): Product!
+}
+

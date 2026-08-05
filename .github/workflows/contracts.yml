@@ -1,0 +1,40 @@
+name: Contract promise
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  consumer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start GraphQL contract mock
+        run: |
+          docker run -d --name graphql-mock --network host -v "$PWD:/usr/src/app" \
+            specmatic/enterprise:latest mock contracts/catalog.graphqls --port 8080
+          until curl -sf http://localhost:8080/_specmatic/graphiql >/dev/null; do sleep 1; done
+      - name: Verify frontend against promised API
+        run: node --test frontend/app.test.mjs
+
+  provider:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - name: Start contracted dependency and real GraphQL provider
+        run: |
+          docker run -d --name pricing-mock --network host -v "$PWD:/usr/src/app" \
+            specmatic/enterprise:latest mock contracts/pricing.yaml \
+            --examples contracts/pricing_examples --port 9001
+          PRICING_URL=http://localhost:9001 python service/app.py >graphql.log 2>&1 &
+          until curl -sf http://localhost:8080/graphql -d \
+            '{"query":"query { product(id: \"P100\") { id } }"}' >/dev/null; do sleep 1; done
+      - name: Prove real provider fulfils same promise
+        run: |
+          docker run --rm --network host \
+            -v "$PWD:/usr/src/app" specmatic/enterprise:latest \
+            test --host localhost --port 8080
